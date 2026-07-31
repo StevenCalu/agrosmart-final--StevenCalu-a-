@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: agrosmart-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=agrosmart_db
+      - POSTGRES_USER=agrosmart
+      - POSTGRES_PASSWORD=agrosmart
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/data/postgres

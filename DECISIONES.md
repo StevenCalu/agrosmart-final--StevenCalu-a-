@@ -17,10 +17,10 @@
 
 ## Datos
 
-- **Nombre:**
-- **Cédula:**
-- **NN (dos últimos dígitos):**
-- **Categoría asignada (según el último dígito):**
+- **Nombre:** Steven Caluña
+- **Cédula:**  1755620208
+- **NN (dos últimos dígitos):** 08
+- **Categoría asignada (según el último dígito):** Quinua
 
 ---
 
@@ -28,23 +28,25 @@
 
 **1.1** ¿Qué archivo activa el perfil `prod` y qué línea exacta lo hace?
 
->
+>El perfil prod se activa en el archivo application.properties en la linea :
+>spring.profiles.active=prod
 
 **1.2** Pega la línea del log de arranque donde se ve tu puerto y el perfil activo.
 
 ```
-
+2026-07-31T08:34:21.852-05:00  INFO 20896 --- [agrosmart] [           main] com.espe.ExmFinal.ExmFinalApplication    : The following 1 profile is active: "prod"
+2026-07-31T08:34:37.397-05:00  INFO 20896 --- [agrosmart] [           main] o.s.boot.reactor.netty.NettyWebServer : Netty started on port 8108 (http)
 ```
 
 **1.3** ¿Qué habría pasado si dejabas `ddl-auto=create-drop` en lugar de `update`?
 Responde pensando en tus datos sembrados.
 
->
+>Hibernate elimina y vuelve a crear las tabla cada vez que inicia la aplicación y elimina las tablas cada vez que se finaliza la ejecución por lo que los productos se pierden en cada reinicio y tocaría insertarlos nuevamente.
 
 **1.4** ¿Levantaste PostgreSQL con `compose.yaml` (Opción A) o con una instalación local
 (Opción B)? ¿Qué ventaja tiene la que elegiste?
 
->
+>Levanté PostgreSQL con compose.yaml ya que la ventaja es que no necesito instalar PostgreSQL dentro del computador y tampoco debo configurar manualmente la conexión ya que Spring Boot detecta el contenedor mediante Docker Compose Support y utiliza la base de datos que esta configurada dentro del proyecto
 
 ---
 
