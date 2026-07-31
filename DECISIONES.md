@@ -107,6 +107,67 @@ el ataque concreto que quedaría abierto sobre **tu** clase.
 **4.1** Pega tu método `obtenerProductosComercializables()` completo.
 
 ```java
+public Flux<Producto> obtenerProductosComercializables(){
+
+
+        return Mono.fromCallable(
+                        repository::findAll
+                )
+
+                //fromCallable se utiliza porque repository.findAll() de JPA es una operación bloqueante//
+
+                .subscribeOn(
+                        Schedulers.boundedElastic()
+                )
+
+                /*
+                 * subscribeOn se utilizo porque cambia el hilo donde se ejecuta la operación bloqueante
+                 * boundedElastic puede tener acceso a BD asi evita el bloqueo del hilo de WebFlux
+                 */
+
+
+                .flatMapMany(
+                        Flux::fromIterable
+                )
+
+                //flatMapMany convierte el Mono<List<ProductoEntity>> que se obtuvo de la Base de Datos en un Flux<ProductoEntity> lo que nos permite procesar cada producto//
+
+
+                .map(
+                        ProductoMapper::toDominio
+                )
+
+                //  se utilizo map para que transforme cada entidad JPA en un objeto del dominio Producto//
+
+
+                .map(
+                        ProductoFilters.A_MAYUSCULAS
+                )
+
+                // se utilizo map ya que este convierte los datos a mayusculas//
+
+
+                .filter(
+                        ProductoFilters.IS_VALID
+                )
+
+                //Se utilizo filter para descartar los productos que no cumplen la regla propuesta//
+
+
+                .doOnNext(
+                        ProductoFilters.LOG_PRODUCTO
+                )
+
+                //Se utilizo doOnNext para registrar la informacion//
+
+
+
+                .defaultIfEmpty(
+                        PRODUCTO_GENERICO
+                );
+
+        // se utilizo defaultIfEmpty para poder generar un producto generico cuando ningun producto pasa el filtro//
+    }
 
 ```
 
@@ -114,22 +175,28 @@ el ataque concreto que quedaría abierto sobre **tu** clase.
 `.subscribeOn(Schedulers.boundedElastic())` de ese método? Si lo probaste, indica qué
 hilo aparecía en el log antes y después.
 
->
+>Si se elimina .subscribeOn la consulta: repository.findAll() se ejecuta en el mismo hilo donde WebFlux acepta la petición lo que provoca que una operación bloqueante de JPA pueda bloquear el hilo encargado de atender solicitudes HTTP
 
 **4.3** ¿Por qué `Mono.fromCallable(...)` y no `Mono.just(repository.findAll())`?
 (pista: cuándo se ejecuta cada uno)
 
->
+>Se utiliza Mono.fromCallable porque este llama ala base de datos cuando el mono tiene una suscripción y en cambio Mono.just ejecuta repository.findAll() y depues coloca el resultado dentro del Mono por esto Mono.just() no es el mas adecuado para operaciones bloqueantes
 
 **4.4** En **tu** código, ¿dónde usaste `defaultIfEmpty` y dónde `switchIfEmpty`, y por
 qué no son intercambiables en esos dos lugares?
 
->
+>En obtenerProductosComercializables() utilicé:
+> .defaultIfEmpty(PRODUCTO_GENERICO)
+> 
+> En buscarPorId() utilicé:
+> .switchIfEmpty(Mono.error(new ProductoNoEncontradoException(id)))
+> 
+> No son intercambiables ya que defaultIfEmpty esta la lista de productos comercializables el cual nos devuelve un valor alternativo y en switchIfEmpty se realiza la búsqueda por ID y nos cambia el flujo vacio por un error
 
 **4.5** ¿Por qué `doOnNext` no sirve para transformar el elemento, si aparentemente
 "recibe" el producto?
 
->
+>doOnNext no sirve para transformar elementos ya que solo ejecuta para registrar la información del producto y mantiene el mismo objeto en el flujo.
 
 ---
 
